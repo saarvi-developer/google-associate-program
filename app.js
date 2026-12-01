@@ -8,7 +8,7 @@
   'use strict';
 
   // Constants
-  const STORAGE_KEY = 'gap_fellowship_v14';
+  const STORAGE_KEY = 'gap_fellowship_v15';
   const TOTAL_TARGET_HOURS = 1000.0;
   const TOTAL_DAYS = 100;
   const DAILY_TARGET_HOURS = 10.0;
@@ -25,13 +25,22 @@
 
   const VACATION_SCHEDULE = [
     {
-      occasion: 'Google Overdrive Earned Flex-Holidays (3 Days)',
+      occasion: 'Google Overdrive Earned Flex-Holidays (1 Remaining of 3 Awarded)',
       datesText: 'On-Demand / Flexible Choice',
-      startDate: '2026-11-15',
+      startDate: '2026-12-01',
       endDate: '2027-03-03',
-      daysCount: 3,
+      daysCount: 1,
       category: 'Earned Overdrive Credit',
-      desc: '3 On-Demand Recess Days granted by Google Leadership for +33.5h overtime surplus. Pre-funded by accumulated surplus (10h/day auto-compensated, zero working hours deducted).'
+      desc: '1 On-Demand Recess Day (10.0h Credit) still available from the 3-day bank granted by Google Leadership (+31.0h net overtime surplus maintained). Zero working hours deducted on redemption.'
+    },
+    {
+      occasion: 'Redeemed Earned Flex-Holidays (Days 23 & 24)',
+      datesText: '28 Nov & 30 Nov 2026',
+      startDate: '2026-11-28',
+      endDate: '2026-11-30',
+      daysCount: 2,
+      category: 'Redeemed Flex-Holiday',
+      desc: '2 Earned Flex-Holidays activated for Day 23 (Sat, Nov 28) & Day 24 (Mon, Nov 30). 20.0h pre-funded from accumulated overtime reserve; logged hours preserved with zero quota penalty.'
     },
     {
       occasion: 'Weekly Sunday Recesses (Nov 14 onwards)',
@@ -472,6 +481,18 @@
     // Day 13 (Nov 17, 2026): 14.0 hrs (Approved 7 PM - 5 AM Sprint Window)
     // Day 14 (Nov 18, 2026): 14.0 hrs (Approved 7 PM - 5 AM Sprint Window)
     // Day 15 (Nov 19, 2026): 11.0 hrs (Approved 7 PM - 5 AM Sprint Window)
+    // Day 16 (Nov 20, 2026): 14.0 hrs
+    // Day 17 (Nov 21, 2026): 11.5 hrs
+    // [Nov 22, 2026: Weekly Sunday Recess - excluded]
+    // Day 18 (Nov 23, 2026): 12.0 hrs
+    // Day 19 (Nov 24, 2026): 11.0 hrs
+    // Day 20 (Nov 25, 2026): 11.0 hrs
+    // Day 21 (Nov 26, 2026): 12.5 hrs
+    // Day 22 (Nov 27, 2026): 10.0 hrs
+    // Day 23 (Nov 28, 2026): 0.0 hrs active + 10.0 hrs Earned Flex-Holiday Credit (1 of 3 used)
+    // [Nov 29, 2026: Weekly Sunday Recess - excluded]
+    // Day 24 (Nov 30, 2026): 0.0 hrs active + 10.0 hrs Earned Flex-Holiday Credit (2 of 3 used)
+    // Day 25 (Dec 01, 2026): 13.0 hrs
     const loggedHoursMap = {
       1: { hours: 14.0, notes: 'Day 1 completed — 14 hrs logged.' },
       2: { hours: 12.5, notes: 'Day 2 completed — 12.5 hrs logged.' },
@@ -494,7 +515,33 @@
       12: { hours: 13.5, notes: 'Day 12 (Nov 16) completed — 13.5 hrs logged.' },
       13: { hours: 14.0, notes: 'Day 13 (Nov 17) completed — 14.0 hrs logged (Approved 7 PM - 5 AM Sprint Window).' },
       14: { hours: 14.0, notes: 'Day 14 (Nov 18) completed — 14.0 hrs logged (Approved 7 PM - 5 AM Sprint Window).' },
-      15: { hours: 11.0, notes: 'Day 15 (Nov 19) completed — 11.0 hrs logged (Approved 7 PM - 5 AM Sprint Window).' }
+      15: { hours: 11.0, notes: 'Day 15 (Nov 19) completed — 11.0 hrs logged (Approved 7 PM - 5 AM Sprint Window).' },
+      16: { hours: 14.0, notes: 'Day 16 (Nov 20) completed — 14.0 hrs logged.' },
+      17: { hours: 11.5, notes: 'Day 17 (Nov 21) completed — 11.5 hrs logged.' },
+      18: { hours: 12.0, notes: 'Day 18 (Nov 23) completed — 12.0 hrs logged.' },
+      19: { hours: 11.0, notes: 'Day 19 (Nov 24) completed — 11.0 hrs logged.' },
+      20: { hours: 11.0, notes: 'Day 20 (Nov 25) completed — 11.0 hrs logged.' },
+      21: { hours: 12.5, notes: 'Day 21 (Nov 26) completed — 12.5 hrs logged.' },
+      22: { hours: 10.0, notes: 'Day 22 (Nov 27) completed — 10.0 hrs logged.' },
+      23: {
+        hours: 0.0,
+        effectiveHours: 10.0,
+        compensated: true,
+        compensatedHours: 10.0,
+        holidayCompensated: true,
+        completed: true,
+        notes: 'Day 23 (Nov 28): 10.0h Standard Fulfilled via Earned Flex-Holiday Credit (1 of 3 Redeemed). Automatically funded from banked overtime reserve with zero quota deduction.'
+      },
+      24: {
+        hours: 0.0,
+        effectiveHours: 10.0,
+        compensated: true,
+        compensatedHours: 10.0,
+        holidayCompensated: true,
+        completed: true,
+        notes: 'Day 24 (Nov 30): 10.0h Standard Fulfilled via Earned Flex-Holiday Credit (2 of 3 Redeemed). Automatically funded from banked overtime reserve with zero quota deduction.'
+      },
+      25: { hours: 13.0, notes: 'Day 25 (Dec 01) completed — 13.0 hrs logged.' }
     };
 
     while (days.length < TOTAL_DAYS) {
@@ -516,7 +563,8 @@
         const isCompleted = logRecord && logRecord.completed !== undefined ? logRecord.completed : (dayHours >= DAILY_TARGET_HOURS);
         const dayNotes = logRecord ? logRecord.notes : '';
         const isCompensated = logRecord && logRecord.compensated ? true : false;
-        const effectiveHours = logRecord && logRecord.effectiveHours ? logRecord.effectiveHours : dayHours;
+        const isHolidayCompensated = logRecord && logRecord.holidayCompensated ? true : false;
+        const effectiveHours = logRecord && logRecord.effectiveHours !== undefined ? logRecord.effectiveHours : dayHours;
         const compensatedHours = logRecord && logRecord.compensatedHours ? logRecord.compensatedHours : 0;
 
         days.push({
@@ -530,6 +578,7 @@
           effectiveHours: effectiveHours,
           compensated: isCompensated,
           compensatedHours: compensatedHours,
+          holidayCompensated: isHolidayCompensated,
           completed: isCompleted,
           notes: dayNotes
         });
@@ -563,7 +612,7 @@
       let saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.days && parsed.days.length === TOTAL_DAYS && parsed.days[TOTAL_DAYS - 1].date === '2027-03-03' && parsed.days[9].compensated && parsed.days[14] && parsed.days[14].hours >= 11.0) {
+        if (parsed.days && parsed.days.length === TOTAL_DAYS && parsed.days[TOTAL_DAYS - 1].date === '2027-03-03' && parsed.days[9].compensated && parsed.days[22].compensated && parsed.days[23].compensated && parsed.days[24] && parsed.days[24].hours >= 13.0) {
           appState.days = parsed.days;
           appState.projects = parsed.projects && parsed.projects.length ? parsed.projects : INITIAL_PROJECTS;
           appState.candidateName = 'Sidhant Saini'; // Guarantee correct name
@@ -571,8 +620,8 @@
           return;
         }
       } else {
-        // Migration support from earlier v13/v12/v11/v10/v9: preserve custom projects if present
-        const prevSaved = localStorage.getItem('gap_fellowship_v13') || localStorage.getItem('gap_fellowship_v12') || localStorage.getItem('gap_fellowship_v11') || localStorage.getItem('gap_fellowship_v10') || localStorage.getItem('gap_fellowship_v9');
+        // Migration support from earlier v14/v13/v12/v11/v10/v9: preserve custom projects if present
+        const prevSaved = localStorage.getItem('gap_fellowship_v14') || localStorage.getItem('gap_fellowship_v13') || localStorage.getItem('gap_fellowship_v12') || localStorage.getItem('gap_fellowship_v11') || localStorage.getItem('gap_fellowship_v10') || localStorage.getItem('gap_fellowship_v9');
         if (prevSaved) {
           const prev = JSON.parse(prevSaved);
           if (prev.projects && prev.projects.length) {
@@ -584,7 +633,7 @@
       console.warn('Could not read existing state from localStorage:', e);
     }
 
-    // Default Initial Setup with Sunday exclusion and Days 1-12 logged
+    // Default Initial Setup with Sunday exclusion and Days 1-25 logged (including Flex-Holiday Credits on Days 23-24)
     appState.days = generateInitialDays();
     if (!appState.projects || !appState.projects.length) {
       appState.projects = INITIAL_PROJECTS;
@@ -864,9 +913,10 @@
 
       // Status Filter
       const h = parseFloat(d.hours) || 0;
-      if (appState.filterStatus === 'completed' && h < DAILY_TARGET_HOURS && !d.completed) return false;
-      if (appState.filterStatus === 'partial' && (h <= 0 || h >= DAILY_TARGET_HOURS)) return false;
-      if (appState.filterStatus === 'pending' && h > 0) return false;
+      const isComp = (h >= DAILY_TARGET_HOURS || d.completed);
+      if (appState.filterStatus === 'completed' && !isComp) return false;
+      if (appState.filterStatus === 'partial' && (isComp || h <= 0)) return false;
+      if (appState.filterStatus === 'pending' && (isComp || h > 0)) return false;
 
       // Search Query
       if (q) {
@@ -926,17 +976,25 @@
       const isToday = d.date === todayStr;
 
       const card = document.createElement('div');
-      card.className = `day-card ${statusClass} ${d.compensated ? 'day-card-compensated' : ''} ${isToday ? 'today-active' : ''}`;
+      card.className = `day-card ${statusClass} ${d.compensated ? 'day-card-compensated' : ''} ${d.holidayCompensated ? 'day-card-flex-holiday' : ''} ${isToday ? 'today-active' : ''}`;
       card.id = `day-card-${d.day}`;
 
       let hoursBadgeHtml = '';
       if (d.compensated) {
+        const compHours = d.compensatedHours !== undefined ? d.compensatedHours : Math.max(0, DAILY_TARGET_HOURS - hours);
+        const effHours = d.effectiveHours !== undefined ? d.effectiveHours : (hours + compHours);
+        const compPillText = d.holidayCompensated
+          ? `${hours.toFixed(0)}h + ${compHours.toFixed(0)}h Flex Holiday`
+          : `${hours.toFixed(0)}h + ${compHours.toFixed(0)}h Compensated`;
+        const compTitle = d.holidayCompensated
+          ? `${effHours.toFixed(1)}h Standard Fulfilled via Earned Flex-Holiday Credit (${hours.toFixed(1)}h active + ${compHours.toFixed(1)}h funded from overtime reserve)`
+          : `${effHours.toFixed(1)}h Standard Fulfilled: ${hours.toFixed(1)}h logged + ${compHours.toFixed(1)}h auto-compensated by Google`;
         hoursBadgeHtml = `
-          <span class="hours-display-badge text-green badge-compensated" title="10.0h Standard Fulfilled: 6.0h logged + 4.0h auto-compensated by Google">
+          <span class="hours-display-badge text-green badge-compensated ${d.holidayCompensated ? 'badge-flex-holiday' : ''}" title="${compTitle}">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="opacity: 0.9; margin-right: 4px; vertical-align: -1px;">
               <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
             </svg>
-            10.0 hrs <span class="comp-badge-pill">6h + 4h Compensated</span>
+            ${effHours.toFixed(1)} hrs <span class="comp-badge-pill">${compPillText}</span>
           </span>
         `;
       } else {
@@ -950,6 +1008,14 @@
         `;
       }
 
+      const compensatedChipHtml = d.holidayCompensated
+        ? '<span class="day-compensated-chip day-flex-holiday-chip">🏖️ Flex-Holiday Compensated</span>'
+        : (d.compensated ? '<span class="day-compensated-chip">⭐ Google Compensated</span>' : '');
+
+      const pillCompletedLabel = d.holidayCompensated
+        ? '10h Fulfilled (Flex Holiday)'
+        : (d.compensated ? '10h Standard Done (Compensated)' : '10h Standard Done');
+
       card.innerHTML = `
         <div class="day-meta-col">
           <div class="day-number-tag">
@@ -959,7 +1025,7 @@
           <div class="day-date-str">${d.dateFormatted}</div>
           <div class="day-meta-chips">
             <span class="day-phase-chip">Phase ${d.phase}</span>
-            ${d.compensated ? '<span class="day-compensated-chip">⭐ Google Compensated</span>' : ''}
+            ${compensatedChipHtml}
           </div>
         </div>
 
@@ -979,7 +1045,7 @@
               <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
                 <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
               </svg>
-              <span>${d.compensated ? '10h Standard Done (Compensated)' : '10h Standard Done'}</span>
+              <span>${pillCompletedLabel}</span>
             ` : `
               <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" style="opacity: 0.6;">
                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/>
@@ -1054,7 +1120,7 @@
 
   // Quick Log Next Day
   function quickLogNextDay() {
-    const nextDay = appState.days.find(d => (parseFloat(d.hours) || 0) < DAILY_TARGET_HOURS);
+    const nextDay = appState.days.find(d => !d.completed && (parseFloat(d.hours) || 0) < DAILY_TARGET_HOURS);
     if (!nextDay) {
       showToast('All 100 days have achieved the 10-hour standard! Target 1,000h fulfilled.', 'success');
       return;
@@ -1084,8 +1150,8 @@
     const notesInput = document.getElementById('modal-notes-input');
 
     modalTitle.textContent = `Log Hours & Deliverables: Day ${day.day}`;
-    modalDate.textContent = `${day.dateFormatted} &bull; Phase ${day.phase}: ${day.title}`;
-    hoursInput.value = day.hours || 10;
+    modalDate.textContent = `${day.dateFormatted} \u2022 Phase ${day.phase}: ${day.title}`;
+    hoursInput.value = (day.hours !== undefined && day.hours !== null) ? day.hours : 10;
     notesInput.value = day.notes || '';
 
     updateModalSummary();
@@ -1137,9 +1203,16 @@
     const hours = Math.max(0, Math.min(24, parseFloat(hoursInput.value) || 0));
     const notes = notesInput.value.trim();
 
-    appState.days[dayIndex].hours = parseFloat(hours.toFixed(1));
-    appState.days[dayIndex].completed = hours >= DAILY_TARGET_HOURS;
-    appState.days[dayIndex].notes = notes;
+    const targetDay = appState.days[dayIndex];
+    targetDay.hours = parseFloat(hours.toFixed(1));
+    if (hours >= DAILY_TARGET_HOURS) {
+      targetDay.compensated = false;
+      targetDay.compensatedHours = 0;
+      targetDay.holidayCompensated = false;
+      targetDay.effectiveHours = targetDay.hours;
+    }
+    targetDay.completed = hours >= DAILY_TARGET_HOURS || Boolean(targetDay.compensated);
+    targetDay.notes = notes;
 
     saveState();
     updateTelemetryUI();
@@ -1545,7 +1618,7 @@ ${escapeHtml(proj.spec ? proj.spec.architecture : 'Clean Architecture Multi-Modu
         return;
       }
 
-      const nextDay = appState.days.find(d => (parseFloat(d.hours) || 0) < DAILY_TARGET_HOURS);
+      const nextDay = appState.days.find(d => !d.completed && (parseFloat(d.hours) || 0) < DAILY_TARGET_HOURS);
       if (!nextDay) {
         showToast('All 100 days already completed!', 'info');
         return;

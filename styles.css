@@ -2672,6 +2672,12 @@ body {
   border: 1px solid rgba(245, 158, 11, 0.4);
 }
 
+.cat-flex-redeemed {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7DD3FC;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+}
+
 .status-pill {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -2708,6 +2714,12 @@ body {
   border: 1px solid rgba(245, 158, 11, 0.35);
 }
 
+.status-redeemed {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38BDF8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
 .day-count-badge.badge-gold {
   background: rgba(245, 158, 11, 0.2);
   color: #FDE68A;
@@ -2717,6 +2729,11 @@ body {
 .flex-credit-recess {
   background: rgba(245, 158, 11, 0.05) !important;
   border-left: 3px solid var(--accent-gold);
+}
+
+.flex-redeemed-recess {
+  background: rgba(56, 189, 248, 0.05) !important;
+  border-left: 3px solid #38BDF8;
 }
 
 .recess-notes-card {
@@ -3077,6 +3094,29 @@ body {
   background: rgba(245, 158, 11, 0.25);
   color: #FEF08A;
   border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.day-card.day-card-flex-holiday {
+  border-left: 3px solid #38BDF8;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.06) 0%, rgba(30, 41, 59, 0.5) 100%);
+}
+
+.day-flex-holiday-chip {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7DD3FC;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.badge-flex-holiday {
+  background: rgba(56, 189, 248, 0.12) !important;
+  border-color: rgba(56, 189, 248, 0.4) !important;
+  color: #7DD3FC !important;
+}
+
+.badge-flex-holiday .comp-badge-pill {
+  background: rgba(56, 189, 248, 0.22);
+  color: #BAE6FD;
+  border-color: rgba(56, 189, 248, 0.4);
 }
 
 /* ==========================================================================
