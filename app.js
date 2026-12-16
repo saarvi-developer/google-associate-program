@@ -8,7 +8,7 @@
   'use strict';
 
   // Constants
-  const STORAGE_KEY = 'gap_fellowship_v16';
+  const STORAGE_KEY = 'gap_fellowship_v17';
   const TOTAL_TARGET_HOURS = 1000.0;
   const TOTAL_DAYS = 100;
   const DAILY_TARGET_HOURS = 10.0;
@@ -25,13 +25,13 @@
 
   const VACATION_SCHEDULE = [
     {
-      occasion: 'Google Overdrive Earned Flex-Holidays (1 Remaining of 3 Awarded)',
+      occasion: 'Google Overdrive Earned Flex-Holidays (4 Remaining of 6 Awarded)',
       datesText: 'On-Demand / Flexible Choice',
-      startDate: '2026-12-01',
+      startDate: '2026-12-16',
       endDate: '2027-03-03',
-      daysCount: 1,
+      daysCount: 4,
       category: 'Earned Overdrive Credit',
-      desc: '1 On-Demand Recess Day (10.0h Credit) still available from the 3-day bank granted by Google Leadership (+51.0h net overtime surplus maintained). Zero working hours deducted on redemption.'
+      desc: '4 On-Demand Recess Days (40.0h Credit) still available from the 6-day bank granted by Google Leadership (1 existing + 3 newly assigned compensating holidays; +67.5h net overtime surplus maintained). Zero working hours deducted on redemption.'
     },
     {
       occasion: 'Redeemed Earned Flex-Holidays (Days 23 & 24)',
@@ -501,6 +501,13 @@
     // Day 30 (Dec 07, 2026): 14.5 hrs
     // Day 31 (Dec 08, 2026): 11.0 hrs
     // Day 32 (Dec 09, 2026): 13.0 hrs
+    // Day 33 (Dec 10, 2026): 13.5 hrs
+    // Day 34 (Dec 11, 2026): 12.5 hrs
+    // Day 35 (Dec 12, 2026): 14.0 hrs
+    // [Dec 13, 2026: Weekly Sunday Recess - excluded]
+    // Day 36 (Dec 14, 2026): 12.0 hrs
+    // Day 37 (Dec 15, 2026): 10.0 hrs
+    // Day 38 (Dec 16, 2026): 14.5 hrs
     const loggedHoursMap = {
       1: { hours: 14.0, notes: 'Day 1 completed — 14 hrs logged.' },
       2: { hours: 12.5, notes: 'Day 2 completed — 12.5 hrs logged.' },
@@ -556,7 +563,13 @@
       29: { hours: 13.5, notes: 'Day 29 (Dec 05) completed — 13.5 hrs logged.' },
       30: { hours: 14.5, notes: 'Day 30 (Dec 07) completed — 14.5 hrs logged.' },
       31: { hours: 11.0, notes: 'Day 31 (Dec 08) completed — 11.0 hrs logged.' },
-      32: { hours: 13.0, notes: 'Day 32 (Dec 09) completed — 13.0 hrs logged.' }
+      32: { hours: 13.0, notes: 'Day 32 (Dec 09) completed — 13.0 hrs logged.' },
+      33: { hours: 13.5, notes: 'Day 33 (Dec 10) completed — 13.5 hrs logged.' },
+      34: { hours: 12.5, notes: 'Day 34 (Dec 11) completed — 12.5 hrs logged.' },
+      35: { hours: 14.0, notes: 'Day 35 (Dec 12) completed — 14.0 hrs logged.' },
+      36: { hours: 12.0, notes: 'Day 36 (Dec 14) completed — 12.0 hrs logged.' },
+      37: { hours: 10.0, notes: 'Day 37 (Dec 15) completed — 10.0 hrs logged.' },
+      38: { hours: 14.5, notes: 'Day 38 (Dec 16) completed — 14.5 hrs logged.' }
     };
 
     while (days.length < TOTAL_DAYS) {
@@ -627,7 +640,7 @@
       let saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.days && parsed.days.length === TOTAL_DAYS && parsed.days[TOTAL_DAYS - 1].date === '2027-03-03' && parsed.days[9].compensated && parsed.days[22].compensated && parsed.days[23].compensated && parsed.days[31] && parsed.days[31].hours >= 13.0) {
+        if (parsed.days && parsed.days.length === TOTAL_DAYS && parsed.days[TOTAL_DAYS - 1].date === '2027-03-03' && parsed.days[9].compensated && parsed.days[22].compensated && parsed.days[23].compensated && parsed.days[37] && parsed.days[37].hours >= 14.5) {
           appState.days = parsed.days;
           appState.projects = parsed.projects && parsed.projects.length ? parsed.projects : INITIAL_PROJECTS;
           appState.candidateName = 'Sidhant Saini'; // Guarantee correct name
